@@ -26,6 +26,14 @@ module.exports = {
   IS_MACOS: isMacOS,
 
   // iCloud credentials (with fallback for legacy/Dan's environment variables)
+  // Bearer key clients must present to the hosted MCP endpoint.
+  // No key configured means the endpoint refuses every request.
+  MCP_API_KEY: process.env.MCP_API_KEY ?? process.env.POKE_API_KEY,
+
+  // 'read-only-email' (default) exposes list/read/search/folders only.
+  // 'full' exposes every tool, including send and deletes.
+  ACCESS_LEVEL: process.env.ACCESS_LEVEL ?? 'read-only-email',
+
   ICLOUD_EMAIL: process.env.ICLOUD_EMAIL ?? process.env.IMAP_USER,
   ICLOUD_APP_PASSWORD: sanitizePassword(process.env.ICLOUD_APP_PASSWORD ?? process.env.ICLOUDAPPPASSWORD ?? process.env.IMAP_PASSWORD),
 

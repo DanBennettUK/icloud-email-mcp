@@ -11,5 +11,8 @@
     "nodemailer": "^6.9.14",
     "tsdav": "^2.1.1",
     "ical.js": "^2.1.0"
+  },
+  "scripts": {
+    "test": "node test/auth-guard.test.js"
   }
 }

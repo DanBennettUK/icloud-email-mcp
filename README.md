@@ -15,7 +15,13 @@ The server requires the following environment variables:
 
 - `ICLOUD_EMAIL`: Your full iCloud email address (e.g., `user@icloud.com`).
 - `ICLOUD_APP_PASSWORD`: An app-specific password generated at [appleid.apple.com](https://appleid.apple.com).
-- `POKE_API_KEY`: (Optional) Security key to authorize MCP requests.
+- `MCP_API_KEY`: Bearer key every client request must present as
+  `Authorization: Bearer <key>`. Required: with no key configured the
+  endpoint refuses all requests. Generate a long random value and keep
+  it in a password manager. The legacy `POKE_API_KEY` name also works.
+- `ACCESS_LEVEL`: `read-only-email` (default) exposes only
+  `list-emails`, `read-email`, `search-emails` and `list-folders`.
+  Set to `full` to expose send, calendar, contacts and delete tools.
 
 ## Deployment
 
