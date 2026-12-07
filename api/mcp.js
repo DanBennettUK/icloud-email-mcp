@@ -1,5 +1,6 @@
 const config = require('../config');
 const { authTools } = require('../auth');
+const { checkAuthorization, filterTools } = require('./auth-guard');
 
 let TOOLS = [...authTools];
 let MODE = 'cloud';
@@ -52,6 +53,8 @@ if (config.USE_LOCAL_MODE && config.IS_MACOS) {
     ...contactsTools,
   ];
 }
+
+TOOLS = filterTools(TOOLS, config.ACCESS_LEVEL);
 
 const SERVER_INFO = {
   name: 'icloud-mcp',
@@ -166,13 +169,21 @@ function readBody(req) {
 }
 
 module.exports = async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept, MCP-Protocol-Version, MCP-Session-Id');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept, Authorization, MCP-Protocol-Version, MCP-Session-Id');
 
   if (req.method === 'OPTIONS') {
     res.statusCode = 204;
     res.end();
+    return;
+  }
+
+  const auth = checkAuthorization(req.headers, config.MCP_API_KEY);
+  if (!auth.ok) {
+    if (auth.status === 401) {
+      res.setHeader('WWW-Authenticate', 'Bearer');
+    }
+    sendJson(res, auth.status, { ok: false, error: auth.error });
     return;
   }
 
