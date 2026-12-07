@@ -31,14 +31,26 @@ function timingSafeEqualString(a, b) {
  * status 503 means the server has no key configured (misconfiguration),
  * status 401 means the request did not present the right key.
  */
+function normalizeKey(value) {
+  let key = String(value || '').trim();
+  if (key.length >= 2 && ((key[0] === '"' && key.endsWith('"')) || (key[0] === "'" && key.endsWith("'")))) {
+    key = key.slice(1, -1).trim();
+  }
+  return key;
+}
+
 function checkAuthorization(headers, expectedKey) {
-  if (!expectedKey) {
-    return { ok: false, status: 503, error: 'Server authentication is not configured' };
+  const expected = normalizeKey(expectedKey);
+  if (!expected) {
+    return { ok: false, status: 503, error: 'Server authentication is not configured', code: 'auth_not_configured' };
   }
   const header = (headers && (headers.authorization || headers.Authorization)) || '';
   const match = /^Bearer\s+(.+)$/i.exec(String(header).trim());
-  if (!match || !timingSafeEqualString(match[1].trim(), expectedKey)) {
-    return { ok: false, status: 401, error: 'Unauthorized' };
+  if (!match) {
+    return { ok: false, status: 401, error: 'Unauthorized', code: 'auth_missing' };
+  }
+  if (!timingSafeEqualString(normalizeKey(match[1]), expected)) {
+    return { ok: false, status: 401, error: 'Unauthorized', code: 'auth_mismatch' };
   }
   return { ok: true };
 }

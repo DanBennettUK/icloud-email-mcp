@@ -32,4 +32,8 @@ assert.deepStrictEqual(
 );
 assert.strictEqual(filterTools(tools, 'full').length, tools.length);
 
+assert.strictEqual(checkAuthorization({}, KEY).code, 'auth_missing');
+assert.strictEqual(checkAuthorization({ authorization: 'Bearer wrong' }, KEY).code, 'auth_mismatch');
+assert.strictEqual(checkAuthorization({ authorization: `Bearer ${KEY}` }, `  "${KEY}"  `).ok, true);
+
 console.log('auth-guard tests passed');
