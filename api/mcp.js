@@ -183,7 +183,7 @@ module.exports = async function handler(req, res) {
     if (auth.status === 401) {
       res.setHeader('WWW-Authenticate', 'Bearer');
     }
-    sendJson(res, auth.status, { ok: false, error: auth.error });
+    sendJson(res, auth.status, { ok: false, error: auth.error, code: auth.code });
     return;
   }
 
